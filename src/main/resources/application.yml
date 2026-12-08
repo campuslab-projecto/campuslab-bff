@@ -47,3 +47,6 @@ services:
 
   report:
     url: ${REPORT_SERVICE_URL:http://localhost:8085}
+
+  notify:
+    url: ${NOTIFY_SERVICE_URL:http://localhost:8083}
