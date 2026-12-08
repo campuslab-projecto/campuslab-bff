@@ -26,6 +26,45 @@ public class RabbitAdminController {
                 .build();
     }
 
+    // ==========================================
+    // CONSULTAS DE RABBITMQ
+    // ==========================================
+
+    @GetMapping("/queues")
+    public ResponseEntity<?> getQueues() {
+        return forwardGet("/api/rabbit/queues");
+    }
+
+    @GetMapping("/exchanges")
+    public ResponseEntity<?> getExchanges() {
+        return forwardGet("/api/rabbit/exchanges");
+    }
+
+    @GetMapping("/bindings")
+    public ResponseEntity<?> getBindings() {
+        return forwardGet("/api/rabbit/bindings");
+    }
+
+    private ResponseEntity<?> forwardGet(String path) {
+        try {
+            String result = restClient
+                    .get()
+                    .uri(path)
+                    .retrieve()
+                    .body(String.class);
+
+            return ResponseEntity
+                    .ok()
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(result);
+
+        } catch (RestClientResponseException ex) {
+            return ResponseEntity
+                    .status(ex.getStatusCode())
+                    .body(ex.getResponseBodyAsString());
+        }
+    }
+
     @PostMapping("/queues")
     public ResponseEntity<?> createQueue(
             @RequestBody Map<String, Object> request

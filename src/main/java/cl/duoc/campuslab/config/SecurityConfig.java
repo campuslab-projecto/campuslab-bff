@@ -165,6 +165,21 @@ public class SecurityConfig {
                         // RESTO DE SOLICITUDES
                         // =====================================
 
+                        // =====================================
+                        // MONITOR DE NOTIFICACIONES
+                        // SOLO ADMINISTRADORES
+                        // =====================================
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/notify/history"
+                        ).hasRole("ADMIN")
+
+                        .requestMatchers(
+                                "/api/notify",
+                                "/api/notify/**"
+                        ).denyAll()
+
                         .anyRequest().authenticated()
                 )
 
