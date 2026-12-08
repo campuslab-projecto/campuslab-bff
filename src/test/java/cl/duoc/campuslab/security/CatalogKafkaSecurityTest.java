@@ -59,10 +59,25 @@ class CatalogKafkaSecurityTest {
     }
 
     @Test
-    void catalogEstudianteRetorna403() throws Exception {
+    void catalogEstudiantePuedeConsultar() throws Exception {
+        when(catalogController.list())
+                .thenReturn(ResponseEntity.ok("[]"));
+
         mvc.perform(get("/api/catalog/resources")
                 .with(jwt().authorities(rol("ESTUDIANTE"))))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void catalogEstudianteNoPuedeCrearRecursos() throws Exception {
+        mvc.perform(
+                org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .post("/api/catalog/resources")
+                        .with(jwt().authorities(rol("ESTUDIANTE")))
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{}")
+        ).andExpect(status().isForbidden());
     }
 
     @Test

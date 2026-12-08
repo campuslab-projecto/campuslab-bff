@@ -123,6 +123,16 @@ public class SecurityConfig {
                         // =====================================
 
                         .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/catalog/resources",
+                                "/api/catalog/resources/*"
+                        ).hasAnyRole(
+                                "ESTUDIANTE",
+                                "TECNICO",
+                                "ADMIN"
+                        )
+
+                        .requestMatchers(
                                 "/api/catalog",
                                 "/api/catalog/**"
                         ).hasAnyRole(
