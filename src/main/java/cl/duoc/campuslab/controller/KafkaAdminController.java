@@ -73,6 +73,15 @@ public class KafkaAdminController {
     // 4. MONITOREAR OFFSETS DLT
     // ==========================================
 
+        @GetMapping("/groups/{groupId}/lag")
+    public ResponseEntity<?> getConsumerLag(
+            @PathVariable String groupId
+    ) {
+        return forwardGet(
+                "/api/kafka/groups/{groupId}/lag",
+                groupId
+        );
+    }
     @GetMapping("/dlt/offsets")
     public ResponseEntity<?> getDltOffsets() {
         return forwardGet("/api/kafka/dlt/offsets");
