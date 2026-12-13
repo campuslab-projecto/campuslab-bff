@@ -35,12 +35,12 @@ public class CatalogProxyController {
     @PostMapping
     public ResponseEntity<String> create(@RequestBody String body) {
         try {
-            return client.post()
+            return clean(client.post()
                     .uri("/api/catalog/resources")
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(body)
                     .retrieve()
-                    .toEntity(String.class);
+                    .toEntity(String.class));
         } catch (RestClientResponseException ex) {
             return downstreamError(ex);
         } catch (RestClientException ex) {
@@ -53,12 +53,12 @@ public class CatalogProxyController {
             @PathVariable Long id,
             @RequestBody String body) {
         try {
-            return client.put()
+            return clean(client.put()
                     .uri("/api/catalog/resources/{id}", id)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(body)
                     .retrieve()
-                    .toEntity(String.class);
+                    .toEntity(String.class));
         } catch (RestClientResponseException ex) {
             return downstreamError(ex);
         } catch (RestClientException ex) {
@@ -83,18 +83,31 @@ public class CatalogProxyController {
     private ResponseEntity<String> forwardGet(String path, Long id) {
         try {
             if (id == null) {
-                return client.get().uri(path)
-                        .retrieve().toEntity(String.class);
+                return clean(client.get().uri(path)
+                        .retrieve().toEntity(String.class));
             }
 
-            return client.get().uri(path, id)
-                    .retrieve().toEntity(String.class);
+            return clean(client.get().uri(path, id)
+                    .retrieve().toEntity(String.class));
 
         } catch (RestClientResponseException ex) {
             return downstreamError(ex);
         } catch (RestClientException ex) {
             return gatewayError();
         }
+    }
+
+    // Copia solo estado, Content-Type y cuerpo. Descarta las cabeceras de
+    // salto (Transfer-Encoding, Connection, Content-Length...) del microservicio
+    // para que Tomcat genere las suyas y no salgan duplicadas.
+    private static ResponseEntity<String> clean(ResponseEntity<String> upstream) {
+        ResponseEntity.BodyBuilder builder =
+                ResponseEntity.status(upstream.getStatusCode());
+        MediaType contentType = upstream.getHeaders().getContentType();
+        if (contentType != null) {
+            builder.contentType(contentType);
+        }
+        return builder.body(upstream.getBody());
     }
 
     private ResponseEntity<String> downstreamError(

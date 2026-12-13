@@ -4,6 +4,7 @@ package cl.duoc.campuslab.controller;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.security.core.Authentication;
@@ -118,12 +119,12 @@ public class KafkaAdminController {
         validateAdmin(authentication);
 
         try {
-            return restClient
+            return clean(restClient
                     .get()
                     .uri("/api/kafka/topics/{name}/config", name)
                     .header(ADMIN_HEADER, adminKey)
                     .retrieve()
-                    .toEntity(String.class);
+                    .toEntity(String.class));
 
         } catch (RestClientResponseException ex) {
             return downstreamError(ex);
@@ -239,11 +240,11 @@ public class KafkaAdminController {
 
     private ResponseEntity<?> forwardGet(String path) {
         try {
-            return restClient
+            return clean(restClient
                     .get()
                     .uri(path)
                     .retrieve()
-                    .toEntity(String.class);
+                    .toEntity(String.class));
 
         } catch (RestClientResponseException ex) {
             return downstreamError(ex);
@@ -258,11 +259,11 @@ public class KafkaAdminController {
             String topicName
     ) {
         try {
-            return restClient
+            return clean(restClient
                     .get()
                     .uri(path, topicName)
                     .retrieve()
-                    .toEntity(String.class);
+                    .toEntity(String.class));
 
         } catch (RestClientResponseException ex) {
             return downstreamError(ex);
@@ -295,7 +296,7 @@ public class KafkaAdminController {
                         .uri(path, topicName);
             }
 
-            return specification
+            return clean(specification
                     .header(ADMIN_HEADER, adminKey)
                     .contentType(
                             org.springframework.http.MediaType
@@ -303,7 +304,7 @@ public class KafkaAdminController {
                     )
                     .body(request)
                     .retrieve()
-                    .toEntity(String.class);
+                    .toEntity(String.class));
 
         } catch (RestClientResponseException ex) {
             return downstreamError(ex);
@@ -322,6 +323,18 @@ public class KafkaAdminController {
     // ==========================================
     // 13. MANEJO DE ERRORES DEL MICROSERVICIO
     // ==========================================
+
+    private static ResponseEntity<String> clean(ResponseEntity<String> upstream) {
+        // Copia solo estado, Content-Type y cuerpo. Descarta las cabeceras de
+        // salto (Transfer-Encoding, Connection, Content-Length...) para que
+        // Tomcat genere las suyas y no salgan duplicadas.
+        ResponseEntity.BodyBuilder builder = ResponseEntity.status(upstream.getStatusCode());
+        MediaType contentType = upstream.getHeaders().getContentType();
+        if (contentType != null) {
+            builder.contentType(contentType);
+        }
+        return builder.body(upstream.getBody());
+    }
 
     private ResponseEntity<?> downstreamError(
             RestClientResponseException ex
