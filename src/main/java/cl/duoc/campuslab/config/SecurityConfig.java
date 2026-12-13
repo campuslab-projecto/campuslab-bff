@@ -255,7 +255,8 @@ public class SecurityConfig {
 
         config.setAllowedOrigins(List.of(
                 "http://localhost:4200",
-                "https://main.d35pphk36jv08s.amplifyapp.com"
+                "https://main.d35pphk36jv08s.amplifyapp.com",
+                "https://34-204-207-57.sslip.io"
         ));
 
         // Metodos HTTP permitidos.
