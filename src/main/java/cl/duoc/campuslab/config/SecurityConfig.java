@@ -256,6 +256,7 @@ public class SecurityConfig {
         config.setAllowedOrigins(List.of(
                 "http://localhost:4200",
                 "https://main.d35pphk36jv08s.amplifyapp.com",
+                "https://zczd4g13qg.execute-api.us-east-1.amazonaws.com",
                 "https://34-204-207-57.sslip.io"
         ));
 
